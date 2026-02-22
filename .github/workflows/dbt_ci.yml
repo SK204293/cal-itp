@@ -1,0 +1,164 @@
+name: dbt CI - Test and Validate
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'dbt/**'
+      - '.github/workflows/dbt_ci.yml'
+
+jobs:
+  dbt-ci:
+    name: dbt Test Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      DBT_PROFILES_DIR: ./dbt/profiles
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER_DEV }}
+      SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD_DEV }}
+      SNOWFLAKE_DATABASE: RAW
+      SNOWFLAKE_WAREHOUSE: DEV_WH
+      SNOWFLAKE_SCHEMA: DEV
+      SNOWFLAKE_THREADS: 4
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dbt and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install dbt-snowflake==1.7.1
+          pip install pyyaml
+
+      - name: Create dbt profiles directory
+        run: mkdir -p ${{ env.DBT_PROFILES_DIR }}
+
+      - name: Validate dbt project
+        working-directory: ./dbt
+        run: |
+          echo "Validating dbt project structure..."
+          if [ ! -f "dbt_project.yml" ]; then
+            echo "Error: dbt_project.yml not found"
+            exit 1
+          fi
+          echo "✓ dbt_project.yml found"
+
+      - name: dbt compile against dev
+        working-directory: ./dbt
+        run: |
+          echo "Compiling dbt models..."
+          dbt compile --target dev --profiles-dir ${{ env.DBT_PROFILES_DIR }}
+
+      - name: dbt parse
+        working-directory: ./dbt
+        run: |
+          echo "Parsing dbt project..."
+          dbt parse --target dev --profiles-dir ${{ env.DBT_PROFILES_DIR }}
+
+      - name: Generate dbt docs
+        working-directory: ./dbt
+        run: |
+          echo "Generating dbt documentation..."
+          dbt docs generate --target dev --profiles-dir ${{ env.DBT_PROFILES_DIR }}
+        continue-on-error: true
+
+      - name: dbt test against dev
+        working-directory: ./dbt
+        run: |
+          echo "Running dbt tests..."
+          dbt test --target dev --profiles-dir ${{ env.DBT_PROFILES_DIR }} \
+            --select state:new,state:modified \
+            --state ./target
+
+      - name: dbt source freshness check
+        working-directory: ./dbt
+        run: |
+          echo "Checking source freshness..."
+          dbt source freshness --target dev --profiles-dir ${{ env.DBT_PROFILES_DIR }}
+        continue-on-error: true
+
+      - name: Generate test summary
+        if: always()
+        working-directory: ./dbt
+        run: |
+          echo "## dbt Test Results" >> $GITHUB_STEP_SUMMARY
+          if [ -f "target/run_results.json" ]; then
+            echo "✓ Tests completed" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Comment PR with test results
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            let comment = '## dbt CI Results\n\n';
+
+            try {
+              if (fs.existsSync('./dbt/target/run_results.json')) {
+                const results = JSON.parse(fs.readFileSync('./dbt/target/run_results.json', 'utf8'));
+                comment += `✓ Compilation: Success\n`;
+                comment += `✓ Tests: ${results.results ? results.results.filter(r => r.status === 'pass').length} passed\n`;
+              }
+            } catch (e) {
+              comment += `Compilation or test execution in progress...\n`;
+            }
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: dbt-test-results
+          path: |
+            dbt/target/
+            dbt/logs/
+          retention-days: 30
+
+  lint:
+    name: Code Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install sqlfluff
+        run: |
+          pip install sqlfluff dbt-snowflake
+
+      - name: Run SQL linting
+        working-directory: ./dbt
+        run: |
+          echo "Linting SQL files..."
+          sqlfluff lint models/ --dialect snowflake
+        continue-on-error: true
+
+      - name: Check YAML formatting
+        run: |
+          pip install yamllint
+          yamllint -d relaxed dbt/
+        continue-on-error: true

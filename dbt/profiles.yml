@@ -1,0 +1,42 @@
+calitp_snowflake:
+  outputs:
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      database: CALITP_PROD
+      schema: transform
+      warehouse: TRANSFORM_WH
+      role: DBT_PROD_ROLE
+      threads: 16
+      client_session_keep_alive: true
+      query_tag: dbt_calitp_prod
+
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      database: CALITP_DEV
+      schema: transform
+      warehouse: TRANSFORM_DEV_WH
+      role: DBT_DEV_ROLE
+      threads: 8
+      client_session_keep_alive: true
+      query_tag: dbt_calitp_dev
+
+    staging:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      database: CALITP_STAGING
+      schema: transform
+      warehouse: TRANSFORM_WH
+      role: DBT_PROD_ROLE
+      threads: 12
+      client_session_keep_alive: true
+      query_tag: dbt_calitp_staging
+
+  target: dev

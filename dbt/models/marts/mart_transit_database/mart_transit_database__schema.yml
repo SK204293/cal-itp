@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: dim_ntd_agencies
+    description: "NTD agencies dimension"
+    columns:
+      - name: agency_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: agency_id
+        description: "Agency identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_ntd_modes
+    description: "Transit modes reference dimension"
+    columns:
+      - name: mode_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: mode_code
+        description: "Mode code"
+        data_tests:
+          - not_null
+
+  - name: fct_ntd_annual_data
+    description: "NTD annual performance data fact"
+    columns:
+      - name: ntd_data_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: agency_id
+        description: "Agency identifier"
+        data_tests:
+          - not_null
+      - name: report_year
+        description: "Report year"
+        data_tests:
+          - not_null

@@ -1,0 +1,118 @@
+version: 2
+
+sources:
+  - name: benefits
+    description: "Transit benefits program data"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: benefits_raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: enrollments
+        description: "Benefit program enrollments"
+        columns:
+          - name: enrollment_id
+            description: "Unique enrollment ID"
+            data_type: VARCHAR
+          - name: participant_id
+            description: "Participant identifier"
+            data_type: VARCHAR
+          - name: program_id
+            description: "Benefit program identifier"
+            data_type: VARCHAR
+          - name: enrollment_date
+            description: "When participant enrolled"
+            data_type: DATE
+          - name: effective_date
+            description: "When benefits became effective"
+            data_type: DATE
+          - name: expiration_date
+            description: "When benefits expire"
+            data_type: DATE
+          - name: status
+            description: "Enrollment status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: verifications
+        description: "Benefit eligibility verifications"
+        columns:
+          - name: verification_id
+            description: "Unique verification ID"
+            data_type: VARCHAR
+          - name: enrollment_id
+            description: "Enrollment identifier"
+            data_type: VARCHAR
+          - name: participant_id
+            description: "Participant identifier"
+            data_type: VARCHAR
+          - name: verification_type
+            description: "Type of verification"
+            data_type: VARCHAR
+          - name: verification_date
+            description: "Verification date"
+            data_type: DATE
+          - name: verified
+            description: "Whether verification passed"
+            data_type: BOOLEAN
+          - name: verification_notes
+            description: "Verification notes"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: eligibility_checks
+        description: "Eligibility check records"
+        columns:
+          - name: check_id
+            description: "Unique check ID"
+            data_type: VARCHAR
+          - name: participant_id
+            description: "Participant identifier"
+            data_type: VARCHAR
+          - name: program_id
+            description: "Program identifier"
+            data_type: VARCHAR
+          - name: check_date
+            description: "Date of eligibility check"
+            data_type: DATE
+          - name: eligible
+            description: "Whether participant is eligible"
+            data_type: BOOLEAN
+          - name: eligibility_score
+            description: "Eligibility score"
+            data_type: NUMBER(5,2)
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: benefit_programs
+        description: "Benefit program definitions"
+        columns:
+          - name: program_id
+            description: "Unique program ID"
+            data_type: VARCHAR
+          - name: program_name
+            description: "Program name"
+            data_type: VARCHAR
+          - name: program_description
+            description: "Program description"
+            data_type: VARCHAR
+          - name: benefit_type
+            description: "Type of benefit"
+            data_type: VARCHAR
+          - name: status
+            description: "Program status"
+            data_type: VARCHAR
+          - name: launch_date
+            description: "Program launch date"
+            data_type: DATE
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ

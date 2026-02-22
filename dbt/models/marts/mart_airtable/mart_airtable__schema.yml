@@ -1,0 +1,71 @@
+version: 2
+
+models:
+  - name: dim_organizations
+    description: "Organizations dimension with SCD Type 2"
+    columns:
+      - name: organization_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: organization_id
+        description: "Organization identifier"
+        data_tests:
+          - not_null
+      - name: scd_is_current
+        description: "Current version flag"
+
+  - name: dim_services
+    description: "Services dimension"
+    columns:
+      - name: service_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: service_id
+        description: "Service identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_gtfs_datasets_airtable
+    description: "GTFS datasets dimension from Airtable"
+    columns:
+      - name: dataset_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: dataset_id
+        description: "Dataset identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_transit_data_quality_issues
+    description: "Transit data quality issues fact"
+    columns:
+      - name: issue_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: issue_id
+        description: "Issue identifier"
+        data_tests:
+          - not_null
+      - name: organization_id
+        description: "Organization identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_issue_resolution_timeline
+    description: "Issue resolution timeline"
+    columns:
+      - name: timeline_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: issue_id
+        description: "Issue identifier"
+        data_tests:
+          - not_null

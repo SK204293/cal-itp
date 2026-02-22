@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_airtable__organizations
+    description: "Cleaned Airtable organizations"
+    columns:
+      - name: organization_id
+        description: "Airtable record ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: organization_name
+        description: "Organization name"
+        data_tests:
+          - not_null
+
+  - name: stg_airtable__gtfs_datasets
+    description: "Cleaned Airtable GTFS datasets"
+    columns:
+      - name: dataset_id
+        description: "Airtable record ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: organization_id
+        description: "Organization identifier"
+        data_tests:
+          - not_null
+
+  - name: stg_airtable__services
+    description: "Cleaned Airtable services"
+    columns:
+      - name: service_id
+        description: "Airtable record ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: organization_id
+        description: "Organization identifier"
+        data_tests:
+          - not_null
+
+  - name: stg_airtable__transit_data_quality_issues
+    description: "Cleaned Airtable transit data quality issues"
+    columns:
+      - name: issue_id
+        description: "Airtable record ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: organization_id
+        description: "Organization identifier"
+        data_tests:
+          - not_null
+      - name: severity
+        description: "Issue severity"
+        data_tests:
+          - accepted_values:
+              values: ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']

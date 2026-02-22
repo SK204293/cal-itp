@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_elavon__transactions
+    description: "Cleaned Elavon transactions"
+    columns:
+      - name: transaction_id
+        description: "Unique transaction ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: merchant_id
+        description: "Merchant identifier"
+        data_tests:
+          - not_null
+      - name: amount
+        description: "Transaction amount"
+        data_tests:
+          - not_null

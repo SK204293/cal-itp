@@ -1,0 +1,106 @@
+version: 2
+
+sources:
+  - name: transit_database
+    description: "National Transit Database (NTD) and related transit data"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: transit_database_raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: ntd_annual_data
+        description: "NTD annual performance data"
+        columns:
+          - name: ntd_record_id
+            description: "Unique NTD record ID"
+            data_type: VARCHAR
+          - name: agency_id
+            description: "NTD agency identifier"
+            data_type: VARCHAR
+          - name: report_year
+            description: "Fiscal year of report"
+            data_type: NUMBER
+          - name: mode
+            description: "Transit mode code"
+            data_type: VARCHAR
+          - name: vehicle_revenue_miles
+            description: "Vehicle revenue miles"
+            data_type: NUMBER(15,2)
+          - name: vehicle_revenue_hours
+            description: "Vehicle revenue hours"
+            data_type: NUMBER(15,2)
+          - name: total_unlinked_passengers
+            description: "Total unlinked passenger trips"
+            data_type: NUMBER(15,2)
+          - name: operating_expenses
+            description: "Operating expenses"
+            data_type: NUMBER(15,2)
+          - name: capital_expenses
+            description: "Capital expenses"
+            data_type: NUMBER(15,2)
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: ntd_agencies
+        description: "NTD agency master data"
+        columns:
+          - name: agency_id
+            description: "NTD agency identifier"
+            data_type: VARCHAR
+          - name: agency_name
+            description: "Agency name"
+            data_type: VARCHAR
+          - name: state_code
+            description: "State code"
+            data_type: VARCHAR
+          - name: city
+            description: "City"
+            data_type: VARCHAR
+          - name: status
+            description: "Agency status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: ntd_modes
+        description: "NTD transit modes"
+        columns:
+          - name: mode_code
+            description: "Transit mode code"
+            data_type: VARCHAR
+          - name: mode_name
+            description: "Mode name"
+            data_type: VARCHAR
+          - name: mode_category
+            description: "Mode category"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: ntd_service
+        description: "NTD service data"
+        columns:
+          - name: service_record_id
+            description: "Unique service record ID"
+            data_type: VARCHAR
+          - name: agency_id
+            description: "Agency identifier"
+            data_type: VARCHAR
+          - name: service_year
+            description: "Service year"
+            data_type: NUMBER
+          - name: mode
+            description: "Transit mode"
+            data_type: VARCHAR
+          - name: service_description
+            description: "Service description"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ

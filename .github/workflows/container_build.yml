@@ -1,0 +1,202 @@
+name: Container Build and Push
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'ecs/containers/**'
+      - '.github/workflows/container_build.yml'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-west-2.amazonaws.com
+
+jobs:
+  detect-changes:
+    name: Detect Changed Services
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      changed: ${{ steps.set-matrix.outputs.changed }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed services
+        id: set-matrix
+        run: |
+          SERVICES='["gtfs-downloader","airtable-extractor","dbt-runner","gtfs-rt-producer","payments-etl"]'
+
+          if [ "${{ github.event_name }}" == "push" ]; then
+            CHANGED_DIRS=$(git diff-tree --no-commit-id --name-only -r ${{ github.sha }} | grep '^ecs/containers/' | cut -d'/' -f3 | sort -u)
+            if [ -z "$CHANGED_DIRS" ]; then
+              echo "changed=false" >> $GITHUB_OUTPUT
+              echo "matrix={\"service\":[]}" >> $GITHUB_OUTPUT
+            else
+              SERVICES_JSON=$(echo "$CHANGED_DIRS" | jq -R -s -c 'split("\n") | map(select(length > 0))')
+              echo "changed=true" >> $GITHUB_OUTPUT
+              echo "matrix={\"service\":$(echo $SERVICES_JSON)}" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "matrix={\"service\":$(echo $SERVICES)}" >> $GITHUB_OUTPUT
+          fi
+
+  build-and-push:
+    name: Build and Push ${{ matrix.service }}
+    needs: detect-changes
+    if: needs.detect-changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
+      fail-fast: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/GitHubActionsRole
+          aws-region: us-west-2
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Generate image metadata
+        id: meta
+        run: |
+          REGISTRY=${{ steps.login-ecr.outputs.registry }}
+          IMAGE_NAME=calitp-${{ matrix.service }}
+          IMAGE_TAG=${{ github.ref_name }}-${{ github.sha }}
+          IMAGE_TAG_LATEST=${{ github.ref_name }}-latest
+
+          echo "registry=${REGISTRY}" >> $GITHUB_OUTPUT
+          echo "image=${REGISTRY}/${IMAGE_NAME}" >> $GITHUB_OUTPUT
+          echo "image_tag=${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "image_tag_latest=${IMAGE_TAG_LATEST}" >> $GITHUB_OUTPUT
+          echo "image_uri=${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "image_uri_latest=${REGISTRY}/${IMAGE_NAME}:${IMAGE_TAG_LATEST}" >> $GITHUB_OUTPUT
+
+      - name: Build and push image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./ecs/containers/${{ matrix.service }}
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_uri }}
+            ${{ steps.meta.outputs.image_uri_latest }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.service }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.created=${{ github.event.head_commit.timestamp }}
+          cache-from: type=registry,ref=${{ steps.meta.outputs.image }}:buildcache
+          cache-to: type=registry,ref=${{ steps.meta.outputs.image }}:buildcache,mode=max
+
+      - name: Output image URI
+        run: |
+          echo "Image built: ${{ steps.meta.outputs.image_uri }}"
+          echo "Latest tag: ${{ steps.meta.outputs.image_uri_latest }}"
+
+      - name: Create image summary
+        run: |
+          echo "## Image Build Success" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Service: ${{ matrix.service }}" >> $GITHUB_STEP_SUMMARY
+          echo "Image URI: ${{ steps.meta.outputs.image_uri }}" >> $GITHUB_STEP_SUMMARY
+          echo "Latest: ${{ steps.meta.outputs.image_uri_latest }}" >> $GITHUB_STEP_SUMMARY
+
+  update-task-definitions:
+    name: Update ECS Task Definitions
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: success()
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/GitHubActionsRole
+          aws-region: us-west-2
+
+      - name: Update task definitions
+        run: |
+          SERVICES=("gtfs-downloader" "airtable-extractor" "dbt-runner" "gtfs-rt-producer" "payments-etl")
+
+          for service in "${SERVICES[@]}"; do
+            echo "Updating task definition for: $service"
+
+            TASK_DEF_FILE="ecs/task-definitions/${service}.json"
+            if [ ! -f "$TASK_DEF_FILE" ]; then
+              echo "Task definition not found: $TASK_DEF_FILE"
+              continue
+            fi
+
+            IMAGE_TAG="${{ github.ref_name }}-${{ github.sha }}"
+            IMAGE_URI="${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-west-2.amazonaws.com/calitp-${service}:${IMAGE_TAG}"
+
+            # Register new task definition (if using ECS)
+            aws ecs register-task-definition \
+              --cli-input-json file://"$TASK_DEF_FILE" \
+              --region us-west-2 \
+              || echo "Warning: Task definition update may need manual intervention"
+          done
+
+  notify-slack:
+    name: Notify Slack
+    needs: [detect-changes, build-and-push]
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Determine status
+        id: status
+        run: |
+          if [ "${{ needs.build-and-push.result }}" == "success" ]; then
+            echo "emoji=✅" >> $GITHUB_OUTPUT
+            echo "status=successful" >> $GITHUB_OUTPUT
+          else
+            echo "emoji=❌" >> $GITHUB_OUTPUT
+            echo "status=failed" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Send Slack notification
+        uses: slackapi/slack-github-action@v1.24.0
+        with:
+          payload: |
+            {
+              "text": "Container Build: ${{ steps.status.outputs.status }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "${{ steps.status.outputs.emoji }} *Container Build and Push*\nStatus: ${{ steps.status.outputs.status }}\nBranch: ${{ github.ref_name }}\nCommit: ${{ github.sha }}"
+                  }
+                }
+              ]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        continue-on-error: true

@@ -1,0 +1,143 @@
+version: 2
+
+models:
+  - name: dim_routes
+    description: "GTFS routes dimension"
+    columns:
+      - name: route_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: route_id
+        description: "Route identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_stops
+    description: "GTFS stops dimension with geography"
+    columns:
+      - name: stop_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: stop_id
+        description: "Stop identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_trips
+    description: "GTFS trips dimension"
+    columns:
+      - name: trip_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_agencies
+    description: "GTFS agencies dimension"
+    columns:
+      - name: agency_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: agency_id
+        description: "Agency identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_calendar
+    description: "GTFS calendar dimension"
+    columns:
+      - name: calendar_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_shapes
+    description: "GTFS shapes dimension"
+    columns:
+      - name: shape_point_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_gtfs_datasets
+    description: "GTFS datasets dimension"
+    columns:
+      - name: dataset_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+
+  - name: dim_feed_info
+    description: "GTFS feed information dimension"
+    columns:
+      - name: feed_info_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_schedule_stop_times
+    description: "GTFS schedule stop times fact (incremental)"
+    columns:
+      - name: stop_time_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+      - name: service_date
+        description: "Service date"
+        data_tests:
+          - not_null
+
+  - name: fct_daily_feed_files
+    description: "Daily feed file summary"
+    columns:
+      - name: feed_file_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_route_daily_summary
+    description: "Daily route summary"
+    columns:
+      - name: route_day_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null

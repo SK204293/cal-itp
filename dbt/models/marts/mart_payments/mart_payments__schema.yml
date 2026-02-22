@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: dim_participants
+    description: "Payments participants dimension"
+    columns:
+      - name: participant_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_devices
+    description: "Payment devices dimension"
+    columns:
+      - name: device_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: device_id
+        description: "Device identifier"
+        data_tests:
+          - not_null
+
+  - name: dim_merchants
+    description: "Merchants dimension"
+    columns:
+      - name: merchant_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: merchant_id
+        description: "Merchant identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_payments_rides_v2
+    description: "Payment rides fact (incremental)"
+    columns:
+      - name: ride_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: ride_id
+        description: "Ride identifier"
+        data_tests:
+          - not_null
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+      - name: service_date
+        description: "Service date"
+        data_tests:
+          - not_null
+
+  - name: fct_payments_authorizations
+    description: "Payment authorizations fact (incremental)"
+    columns:
+      - name: authorization_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: authorization_id
+        description: "Authorization identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_payments_settlements
+    description: "Payment settlements fact"
+    columns:
+      - name: settlement_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: settlement_id
+        description: "Settlement identifier"
+        data_tests:
+          - not_null
+      - name: settlement_date
+        description: "Settlement date"
+        data_tests:
+          - not_null
+
+  - name: fct_payments_daily_summary
+    description: "Daily payment summary"
+    columns:
+      - name: daily_summary_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+      - name: service_date
+        description: "Service date"
+        data_tests:
+          - not_null

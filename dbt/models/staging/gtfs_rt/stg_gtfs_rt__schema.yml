@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: stg_gtfs_rt__vehicle_positions
+    description: "Cleaned GTFS-RT vehicle positions with geography"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: vehicle_id
+        description: "Vehicle identifier"
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Latitude coordinate"
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Longitude coordinate"
+        data_tests:
+          - not_null
+      - name: vehicle_geom
+        description: "Geography point"
+        data_tests:
+          - not_null
+
+  - name: stg_gtfs_rt__trip_updates
+    description: "Cleaned GTFS-RT trip updates"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+      - name: update_timestamp
+        description: "Timestamp of update"
+        data_tests:
+          - not_null
+
+  - name: stg_gtfs_rt__service_alerts
+    description: "Cleaned GTFS-RT service alerts"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: alert_id
+        description: "Alert identifier"
+        data_tests:
+          - not_null

@@ -1,0 +1,132 @@
+name: 'calitp'
+version: '1.0.0'
+config-version: 2
+profile: 'calitp_snowflake'
+
+# Project paths
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+data-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  incremental_lookback_days: 3
+  timezone: 'America/Los_Angeles'
+
+models:
+  calitp:
+    # Staging layer - views by default
+    staging:
+      +materialized: view
+      +tags: ['staging']
+      +pre-hook: "{{ run_query('ALTER SESSION SET TIMEZONE = var(\"timezone\")') }}"
+
+      gtfs_schedule:
+        +schema: staging
+        +tags: ['staging', 'gtfs_schedule']
+
+      gtfs_rt:
+        +schema: staging
+        +tags: ['staging', 'gtfs_rt']
+
+      payments:
+        +schema: staging
+        +tags: ['staging', 'payments']
+
+      airtable:
+        +schema: staging
+        +tags: ['staging', 'airtable']
+
+      transit_database:
+        +schema: staging
+        +tags: ['staging', 'transit_database']
+
+      elavon:
+        +schema: staging
+        +tags: ['staging', 'elavon']
+
+      benefits:
+        +schema: staging
+        +tags: ['staging', 'benefits']
+
+    # Intermediate layer - ephemeral by default
+    intermediate:
+      +materialized: ephemeral
+      +tags: ['intermediate']
+
+      gtfs:
+        +tags: ['intermediate', 'gtfs']
+
+      payments:
+        +tags: ['intermediate', 'payments']
+
+      airtable:
+        +tags: ['intermediate', 'airtable']
+
+    # Mart layer - tables with clustering
+    marts:
+      +materialized: table
+      +tags: ['marts']
+
+      mart_gtfs:
+        +schema: marts_gtfs
+        +tags: ['marts', 'gtfs']
+        +cluster_by: ['feed_key', 'agency_id']
+
+      mart_gtfs_rt:
+        +schema: marts_gtfs_rt
+        +tags: ['marts', 'gtfs_rt']
+        +cluster_by: ['service_date', 'feed_key']
+
+      mart_payments:
+        +schema: marts_payments
+        +tags: ['marts', 'payments']
+        +cluster_by: ['service_date', 'participant_id']
+
+      mart_airtable:
+        +schema: marts_airtable
+        +tags: ['marts', 'airtable']
+        +cluster_by: ['organization_id']
+
+      mart_transit_database:
+        +schema: marts_transit_database
+        +tags: ['marts', 'transit_database']
+        +cluster_by: ['agency_id']
+
+      mart_shared:
+        +schema: marts_shared
+        +tags: ['marts', 'shared']
+
+    # Analytics layer - views
+    analytics:
+      +materialized: view
+      +tags: ['analytics']
+      +schema: analytics
+      +meta:
+        owner: 'analytics_team'
+        description: 'Analytics views for external consumption'
+
+seeds:
+  calitp:
+    +schema: seeds
+    +column_types:
+      route_type_code: VARCHAR
+      route_type_description: VARCHAR
+
+snapshots:
+  calitp:
+    +schema: snapshots
+    +tags: ['snapshots']
+
+tests:
+  calitp:
+    +severity: warn
+    dbt_expectations:
+      +tags: ['data_quality']

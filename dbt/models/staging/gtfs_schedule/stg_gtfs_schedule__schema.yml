@@ -1,0 +1,156 @@
+version: 2
+
+models:
+  - name: stg_gtfs_schedule__routes
+    description: "Cleaned and transformed GTFS routes"
+    columns:
+      - name: feed_key
+        description: "Feed identifier - part of primary key"
+        data_tests:
+          - not_null
+      - name: route_id
+        description: "Route identifier - part of primary key"
+        data_tests:
+          - not_null
+      - name: agency_id
+        description: "Agency identifier"
+        data_tests:
+          - not_null
+      - name: route_type
+        description: "Route type code"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1, 2, 3, 4, 5, 6, 7, 11, 12]
+    tests:
+      - unique:
+          column_name: "feed_key,route_id"
+
+  - name: stg_gtfs_schedule__stops
+    description: "Cleaned and transformed GTFS stops with geography"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: stop_id
+        description: "Stop identifier"
+        data_tests:
+          - not_null
+      - name: stop_name
+        description: "Stop name"
+        data_tests:
+          - not_null
+      - name: stop_lat
+        description: "Latitude coordinate"
+        data_tests:
+          - not_null
+      - name: stop_lon
+        description: "Longitude coordinate"
+        data_tests:
+          - not_null
+      - name: stop_geom
+        description: "Geography point"
+        data_tests:
+          - not_null
+    tests:
+      - unique:
+          column_name: "feed_key,stop_id"
+
+  - name: stg_gtfs_schedule__trips
+    description: "Cleaned and transformed GTFS trips"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+      - name: route_id
+        description: "Route identifier"
+        data_tests:
+          - not_null
+      - name: service_id
+        description: "Service identifier"
+        data_tests:
+          - not_null
+    tests:
+      - unique:
+          column_name: "feed_key,trip_id"
+      - relationships:
+          to: ref('stg_gtfs_schedule__routes')
+          column_name: "feed_key,route_id"
+
+  - name: stg_gtfs_schedule__stop_times
+    description: "Cleaned and transformed GTFS stop times"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+      - name: stop_id
+        description: "Stop identifier"
+        data_tests:
+          - not_null
+      - name: stop_sequence
+        description: "Sequence in trip"
+        data_tests:
+          - not_null
+
+  - name: stg_gtfs_schedule__agency
+    description: "Cleaned and transformed GTFS agency"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: agency_id
+        description: "Agency identifier"
+        data_tests:
+          - not_null
+      - name: agency_name
+        description: "Agency name"
+        data_tests:
+          - not_null
+
+  - name: stg_gtfs_schedule__calendar
+    description: "Cleaned and transformed GTFS calendar"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: service_id
+        description: "Service identifier"
+        data_tests:
+          - not_null
+      - name: start_date
+        description: "Service start date"
+        data_tests:
+          - not_null
+      - name: end_date
+        description: "Service end date"
+        data_tests:
+          - not_null
+
+  - name: stg_gtfs_schedule__shapes
+    description: "Cleaned and transformed GTFS shapes"
+    columns:
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: shape_id
+        description: "Shape identifier"
+        data_tests:
+          - not_null
+      - name: shape_pt_sequence
+        description: "Sequence in shape"
+        data_tests:
+          - not_null

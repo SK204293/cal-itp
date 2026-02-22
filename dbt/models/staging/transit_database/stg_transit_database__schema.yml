@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_transit_database__ntd_annual
+    description: "Cleaned NTD annual performance data"
+    columns:
+      - name: ntd_record_id
+        description: "Unique NTD record ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: agency_id
+        description: "NTD agency identifier"
+        data_tests:
+          - not_null
+      - name: report_year
+        description: "Fiscal year"
+        data_tests:
+          - not_null
+
+  - name: stg_transit_database__ntd_agencies
+    description: "Cleaned NTD agencies"
+    columns:
+      - name: agency_id
+        description: "NTD agency identifier"
+        data_tests:
+          - not_null
+          - unique
+      - name: agency_name
+        description: "Agency name"
+        data_tests:
+          - not_null

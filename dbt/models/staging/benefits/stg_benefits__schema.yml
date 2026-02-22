@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_benefits__enrollments
+    description: "Cleaned benefits enrollments"
+    columns:
+      - name: enrollment_id
+        description: "Unique enrollment ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+      - name: program_id
+        description: "Program identifier"
+        data_tests:
+          - not_null
+      - name: enrollment_date
+        description: "Enrollment date"
+        data_tests:
+          - not_null

@@ -1,0 +1,11 @@
+route_type_code,route_type_description
+0,Tram/Streetcar/Light rail
+1,Subway/Metro
+2,Rail
+3,Bus
+4,Ferry
+5,Cable car
+6,Gondola/Aerial lift
+7,Funicular
+11,Trolleybus
+12,Monorail

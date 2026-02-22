@@ -1,0 +1,66 @@
+{
+  "family": "calitp-airtable-extractor",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/calitp-airtable-extractor-role",
+  "containerDefinitions": [
+    {
+      "name": "airtable-extractor",
+      "image": "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/calitp-airtable-extractor:latest",
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/calitp-airtable-extractor",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "environment": [
+        {
+          "name": "LOG_LEVEL",
+          "value": "INFO"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "${AWS_REGION}"
+        },
+        {
+          "name": "S3_BUCKET",
+          "value": "calitp-data-staged"
+        },
+        {
+          "name": "S3_PREFIX",
+          "value": "airtable"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "AIRTABLE_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/airtable/api-key"
+        },
+        {
+          "name": "AIRTABLE_BASE_ID",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/airtable/base-id"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "key": "Application",
+      "value": "CalITP"
+    },
+    {
+      "key": "Service",
+      "value": "Airtable-Extractor"
+    },
+    {
+      "key": "Environment",
+      "value": "production"
+    }
+  ]
+}

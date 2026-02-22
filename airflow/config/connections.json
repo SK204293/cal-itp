@@ -1,0 +1,41 @@
+{
+  "connections": [
+    {
+      "conn_id": "snowflake_prod",
+      "conn_type": "snowflake",
+      "description": "Production Snowflake connection",
+      "host": "${SNOWFLAKE_ACCOUNT}.snowflakecomputing.com",
+      "schema": "raw",
+      "login": "${SNOWFLAKE_USER}",
+      "password": "${SNOWFLAKE_PASSWORD}",
+      "extra": {
+        "database": "calitp_raw",
+        "warehouse": "compute",
+        "role": "transformer"
+      }
+    },
+    {
+      "conn_id": "aws_default",
+      "conn_type": "aws",
+      "description": "AWS default connection for MWAA",
+      "extra": {
+        "region_name": "us-west-2"
+      }
+    },
+    {
+      "conn_id": "airtable_api",
+      "conn_type": "http",
+      "description": "Airtable API connection",
+      "host": "https://api.airtable.com/v0",
+      "password": "${AIRTABLE_API_KEY}"
+    },
+    {
+      "conn_id": "littlepay_api",
+      "conn_type": "http",
+      "description": "Littlepay API connection",
+      "host": "${LITTLEPAY_API_HOST}",
+      "login": "${LITTLEPAY_CLIENT_ID}",
+      "password": "${LITTLEPAY_CLIENT_SECRET}"
+    }
+  ]
+}

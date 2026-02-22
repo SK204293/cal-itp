@@ -1,0 +1,82 @@
+{
+  "family": "calitp-gtfs-downloader",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/calitp-gtfs-downloader-role",
+  "containerDefinitions": [
+    {
+      "name": "gtfs-downloader",
+      "image": "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/calitp-gtfs-downloader:latest",
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/calitp-gtfs-downloader",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "environment": [
+        {
+          "name": "LOG_LEVEL",
+          "value": "INFO"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "${AWS_REGION}"
+        },
+        {
+          "name": "S3_BUCKET",
+          "value": "calitp-data-staged"
+        },
+        {
+          "name": "S3_PREFIX",
+          "value": "gtfs_schedule"
+        },
+        {
+          "name": "SNOWFLAKE_DATABASE",
+          "value": "RAW"
+        },
+        {
+          "name": "SNOWFLAKE_SCHEMA",
+          "value": "GTFS_SCHEDULE"
+        },
+        {
+          "name": "SNOWFLAKE_WAREHOUSE",
+          "value": "COMPUTE_WH"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "SNOWFLAKE_ACCOUNT",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/snowflake/account"
+        },
+        {
+          "name": "SNOWFLAKE_USER",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/snowflake/user"
+        },
+        {
+          "name": "SNOWFLAKE_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/snowflake/password"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "key": "Application",
+      "value": "CalITP"
+    },
+    {
+      "key": "Service",
+      "value": "GTFS-Downloader"
+    },
+    {
+      "key": "Environment",
+      "value": "production"
+    }
+  ]
+}

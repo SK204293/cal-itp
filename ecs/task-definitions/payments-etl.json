@@ -1,0 +1,74 @@
+{
+  "family": "calitp-payments-etl",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/calitp-payments-etl-role",
+  "containerDefinitions": [
+    {
+      "name": "payments-etl",
+      "image": "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/calitp-payments-etl:latest",
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/calitp-payments-etl",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "environment": [
+        {
+          "name": "LOG_LEVEL",
+          "value": "INFO"
+        },
+        {
+          "name": "AWS_REGION",
+          "value": "${AWS_REGION}"
+        },
+        {
+          "name": "S3_BUCKET",
+          "value": "calitp-data-staged"
+        },
+        {
+          "name": "S3_PREFIX",
+          "value": "payments"
+        },
+        {
+          "name": "LITTLEPAY_API_BASE",
+          "value": "https://api.littlepay.com/api/v1"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "LITTLEPAY_CLIENT_ID",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/littlepay/client-id"
+        },
+        {
+          "name": "LITTLEPAY_CLIENT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/littlepay/client-secret"
+        },
+        {
+          "name": "LITTLEPAY_TENANT_ID",
+          "valueFrom": "arn:aws:secretsmanager:${AWS_REGION}:${AWS_ACCOUNT_ID}:secret:calitp/littlepay/tenant-id"
+        }
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "key": "Application",
+      "value": "CalITP"
+    },
+    {
+      "key": "Service",
+      "value": "Payments-ETL"
+    },
+    {
+      "key": "Environment",
+      "value": "production"
+    }
+  ]
+}

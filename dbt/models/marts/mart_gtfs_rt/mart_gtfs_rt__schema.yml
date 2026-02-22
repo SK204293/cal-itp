@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: fct_vehicle_positions
+    description: "GTFS-RT vehicle positions fact (incremental)"
+    columns:
+      - name: vehicle_position_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: vehicle_id
+        description: "Vehicle identifier"
+        data_tests:
+          - not_null
+      - name: vehicle_timestamp
+        description: "Position timestamp"
+        data_tests:
+          - not_null
+
+  - name: fct_trip_updates
+    description: "GTFS-RT trip updates fact (incremental)"
+    columns:
+      - name: trip_update_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_service_alerts
+    description: "GTFS-RT service alerts fact"
+    columns:
+      - name: alert_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: feed_key
+        description: "Feed identifier"
+        data_tests:
+          - not_null
+      - name: alert_id
+        description: "Alert identifier"
+        data_tests:
+          - not_null
+
+  - name: fct_schedule_adherence
+    description: "Schedule adherence analysis"
+    columns:
+      - name: adherence_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: trip_id
+        description: "Trip identifier"
+        data_tests:
+          - not_null

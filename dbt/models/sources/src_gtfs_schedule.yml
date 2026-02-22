@@ -1,0 +1,357 @@
+version: 2
+
+sources:
+  - name: gtfs_schedule
+    description: "GTFS Schedule data from various transit agencies"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: gtfs_schedule
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: routes
+        description: "GTFS routes containing route information"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: route_id
+            description: "Unique route identifier within feed"
+            data_type: VARCHAR
+          - name: agency_id
+            description: "Agency identifier"
+            data_type: VARCHAR
+          - name: route_short_name
+            description: "Short name of route"
+            data_type: VARCHAR
+          - name: route_long_name
+            description: "Long name of route"
+            data_type: VARCHAR
+          - name: route_desc
+            description: "Route description"
+            data_type: VARCHAR
+          - name: route_type
+            description: "GTFS route type code"
+            data_type: NUMBER
+          - name: route_url
+            description: "URL for route information"
+            data_type: VARCHAR
+          - name: route_color
+            description: "Route color in hex format"
+            data_type: VARCHAR
+          - name: route_text_color
+            description: "Route text color in hex format"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: stops
+        description: "GTFS stops with geographic coordinates"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: stop_id
+            description: "Unique stop identifier within feed"
+            data_type: VARCHAR
+          - name: stop_code
+            description: "Stop code"
+            data_type: VARCHAR
+          - name: stop_name
+            description: "Stop name"
+            data_type: VARCHAR
+          - name: stop_desc
+            description: "Stop description"
+            data_type: VARCHAR
+          - name: stop_lat
+            description: "Stop latitude"
+            data_type: FLOAT
+          - name: stop_lon
+            description: "Stop longitude"
+            data_type: FLOAT
+          - name: zone_id
+            description: "Zone identifier"
+            data_type: VARCHAR
+          - name: stop_url
+            description: "URL for stop information"
+            data_type: VARCHAR
+          - name: location_type
+            description: "Type of location (0=stop, 1=station, etc)"
+            data_type: NUMBER
+          - name: parent_station
+            description: "Parent station identifier"
+            data_type: VARCHAR
+          - name: stop_timezone
+            description: "Stop timezone"
+            data_type: VARCHAR
+          - name: wheelchair_boarding
+            description: "Wheelchair accessibility"
+            data_type: NUMBER
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: trips
+        description: "GTFS trips"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: route_id
+            description: "Route identifier"
+            data_type: VARCHAR
+          - name: service_id
+            description: "Service identifier"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Unique trip identifier within feed"
+            data_type: VARCHAR
+          - name: trip_headsign
+            description: "Headsign for trip"
+            data_type: VARCHAR
+          - name: trip_short_name
+            description: "Short name of trip"
+            data_type: VARCHAR
+          - name: direction_id
+            description: "Direction ID (0 or 1)"
+            data_type: NUMBER
+          - name: block_id
+            description: "Block identifier"
+            data_type: VARCHAR
+          - name: shape_id
+            description: "Shape identifier"
+            data_type: VARCHAR
+          - name: wheelchair_accessible
+            description: "Wheelchair accessibility"
+            data_type: NUMBER
+          - name: bikes_allowed
+            description: "Bikes allowed indicator"
+            data_type: NUMBER
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: stop_times
+        description: "GTFS stop times (largest table)"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Trip identifier"
+            data_type: VARCHAR
+          - name: arrival_time
+            description: "Arrival time HH:MM:SS"
+            data_type: VARCHAR
+          - name: departure_time
+            description: "Departure time HH:MM:SS"
+            data_type: VARCHAR
+          - name: stop_id
+            description: "Stop identifier"
+            data_type: VARCHAR
+          - name: stop_sequence
+            description: "Order of stops in trip"
+            data_type: NUMBER
+          - name: stop_headsign
+            description: "Headsign at this stop"
+            data_type: VARCHAR
+          - name: pickup_type
+            description: "Pickup type code"
+            data_type: NUMBER
+          - name: drop_off_type
+            description: "Drop-off type code"
+            data_type: NUMBER
+          - name: continuous_pickup
+            description: "Continuous pickup type"
+            data_type: NUMBER
+          - name: continuous_drop_off
+            description: "Continuous drop-off type"
+            data_type: NUMBER
+          - name: shape_dist_traveled
+            description: "Distance traveled along shape"
+            data_type: FLOAT
+          - name: timepoint
+            description: "Timepoint flag"
+            data_type: NUMBER
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: calendar
+        description: "GTFS service calendar"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: service_id
+            description: "Unique service identifier"
+            data_type: VARCHAR
+          - name: monday
+            description: "Monday service flag"
+            data_type: NUMBER
+          - name: tuesday
+            description: "Tuesday service flag"
+            data_type: NUMBER
+          - name: wednesday
+            description: "Wednesday service flag"
+            data_type: NUMBER
+          - name: thursday
+            description: "Thursday service flag"
+            data_type: NUMBER
+          - name: friday
+            description: "Friday service flag"
+            data_type: NUMBER
+          - name: saturday
+            description: "Saturday service flag"
+            data_type: NUMBER
+          - name: sunday
+            description: "Sunday service flag"
+            data_type: NUMBER
+          - name: start_date
+            description: "Service start date YYYYMMDD"
+            data_type: VARCHAR
+          - name: end_date
+            description: "Service end date YYYYMMDD"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: calendar_dates
+        description: "GTFS calendar date exceptions"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: service_id
+            description: "Service identifier"
+            data_type: VARCHAR
+          - name: date
+            description: "Date YYYYMMDD"
+            data_type: VARCHAR
+          - name: exception_type
+            description: "Exception type (1=added, 2=removed)"
+            data_type: NUMBER
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: shapes
+        description: "GTFS shape coordinates"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: shape_id
+            description: "Shape identifier"
+            data_type: VARCHAR
+          - name: shape_pt_lat
+            description: "Shape point latitude"
+            data_type: FLOAT
+          - name: shape_pt_lon
+            description: "Shape point longitude"
+            data_type: FLOAT
+          - name: shape_pt_sequence
+            description: "Shape point sequence"
+            data_type: NUMBER
+          - name: shape_dist_traveled
+            description: "Distance traveled"
+            data_type: FLOAT
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: agency
+        description: "GTFS agency information"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: agency_id
+            description: "Unique agency identifier"
+            data_type: VARCHAR
+          - name: agency_name
+            description: "Agency name"
+            data_type: VARCHAR
+          - name: agency_url
+            description: "Agency website URL"
+            data_type: VARCHAR
+          - name: agency_timezone
+            description: "Agency timezone"
+            data_type: VARCHAR
+          - name: agency_lang
+            description: "Agency language"
+            data_type: VARCHAR
+          - name: agency_phone
+            description: "Agency phone number"
+            data_type: VARCHAR
+          - name: agency_fare_url
+            description: "Agency fare URL"
+            data_type: VARCHAR
+          - name: agency_email
+            description: "Agency email"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: feed_info
+        description: "GTFS feed information"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: feed_publisher_name
+            description: "Feed publisher name"
+            data_type: VARCHAR
+          - name: feed_publisher_url
+            description: "Feed publisher URL"
+            data_type: VARCHAR
+          - name: feed_lang
+            description: "Feed language"
+            data_type: VARCHAR
+          - name: feed_start_date
+            description: "Feed start date"
+            data_type: VARCHAR
+          - name: feed_end_date
+            description: "Feed end date"
+            data_type: VARCHAR
+          - name: feed_version
+            description: "Feed version"
+            data_type: VARCHAR
+          - name: feed_contact_email
+            description: "Feed contact email"
+            data_type: VARCHAR
+          - name: feed_contact_url
+            description: "Feed contact URL"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: frequencies
+        description: "GTFS frequencies (headway-based service)"
+
+      - name: transfers
+        description: "GTFS transfer rules"
+
+      - name: pathways
+        description: "GTFS pathways for connected stations"
+
+      - name: levels
+        description: "GTFS accessibility levels"
+
+      - name: attributions
+        description: "GTFS data attributions"
+
+      - name: translations
+        description: "GTFS translations"
+
+      - name: fare_attributes
+        description: "GTFS fare attributes"
+
+      - name: fare_rules
+        description: "GTFS fare rules"

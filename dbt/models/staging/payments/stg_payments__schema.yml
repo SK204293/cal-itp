@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: stg_payments__rides
+    description: "Cleaned payment ride records"
+    columns:
+      - name: ride_id
+        description: "Unique ride identifier"
+        data_tests:
+          - not_null
+          - unique
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+      - name: service_date
+        description: "Date of service"
+        data_tests:
+          - not_null
+      - name: fare_amount
+        description: "Fare amount in USD"
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 100
+
+  - name: stg_payments__authorizations
+    description: "Cleaned payment authorizations"
+    columns:
+      - name: authorization_id
+        description: "Unique authorization ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: participant_id
+        description: "Participant identifier"
+        data_tests:
+          - not_null
+      - name: authorization_amount
+        description: "Authorized amount"
+        data_tests:
+          - not_null
+
+  - name: stg_payments__settlements
+    description: "Cleaned payment settlements"
+    columns:
+      - name: settlement_id
+        description: "Unique settlement ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: settlement_date
+        description: "Settlement date"
+        data_tests:
+          - not_null
+      - name: net_amount
+        description: "Net settlement amount"
+        data_tests:
+          - not_null
+
+  - name: stg_payments__participants
+    description: "Cleaned participants"
+    columns:
+      - name: participant_id
+        description: "Unique participant ID"
+        data_tests:
+          - not_null
+          - unique
+      - name: enrollment_date
+        description: "Enrollment date"
+        data_tests:
+          - not_null

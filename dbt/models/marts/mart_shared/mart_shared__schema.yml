@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: dim_dates
+    description: "Comprehensive date dimension with fiscal calendars and holidays"
+    columns:
+      - name: date_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+          - unique
+      - name: date_day
+        description: "Date value"
+        data_tests:
+          - not_null
+          - unique
+      - name: year
+        description: "Calendar year"
+        data_tests:
+          - not_null
+      - name: month
+        description: "Month of year"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+  - name: dim_geography
+    description: "Geography reference dimension for California regions"
+    columns:
+      - name: geography_key
+        description: "Surrogate key"
+        data_tests:
+          - not_null
+      - name: county_name
+        description: "County name"
+      - name: state_name
+        description: "State name"
+        data_tests:
+          - not_null

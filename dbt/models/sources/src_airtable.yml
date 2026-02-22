@@ -1,0 +1,177 @@
+version: 2
+
+sources:
+  - name: airtable
+    description: "Airtable metadata and operational data"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: airtable_raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: organizations
+        description: "Transit organizations"
+        columns:
+          - name: organization_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: organization_name
+            description: "Organization name"
+            data_type: VARCHAR
+          - name: organization_type
+            description: "Type of organization"
+            data_type: VARCHAR
+          - name: region
+            description: "Geographic region"
+            data_type: VARCHAR
+          - name: county
+            description: "County"
+            data_type: VARCHAR
+          - name: primary_contact
+            description: "Primary contact name"
+            data_type: VARCHAR
+          - name: contact_email
+            description: "Contact email"
+            data_type: VARCHAR
+          - name: contact_phone
+            description: "Contact phone"
+            data_type: VARCHAR
+          - name: created_at
+            description: "Record creation timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: modified_time
+            description: "Last modification time"
+            data_type: TIMESTAMP_NTZ
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: gtfs_datasets
+        description: "GTFS datasets"
+        columns:
+          - name: dataset_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: organization_id
+            description: "Organization identifier"
+            data_type: VARCHAR
+          - name: dataset_name
+            description: "Dataset name"
+            data_type: VARCHAR
+          - name: regional_feed_type
+            description: "Regional feed type"
+            data_type: VARCHAR
+          - name: gtfs_feed_key
+            description: "GTFS feed key"
+            data_type: VARCHAR
+          - name: status
+            description: "Dataset status"
+            data_type: VARCHAR
+          - name: location_feed_type
+            description: "Location feed type"
+            data_type: VARCHAR
+          - name: modified_time
+            description: "Last modification time"
+            data_type: TIMESTAMP_NTZ
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: services
+        description: "Transit services"
+        columns:
+          - name: service_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: organization_id
+            description: "Organization identifier"
+            data_type: VARCHAR
+          - name: service_name
+            description: "Service name"
+            data_type: VARCHAR
+          - name: service_type
+            description: "Type of service"
+            data_type: VARCHAR
+          - name: status
+            description: "Service status"
+            data_type: VARCHAR
+          - name: modified_time
+            description: "Last modification time"
+            data_type: TIMESTAMP_NTZ
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: service_components
+        description: "Service components"
+
+      - name: transit_data_quality_issues
+        description: "Transit data quality issues"
+        columns:
+          - name: issue_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: organization_id
+            description: "Organization identifier"
+            data_type: VARCHAR
+          - name: issue_type
+            description: "Type of issue"
+            data_type: VARCHAR
+          - name: issue_description
+            description: "Description of issue"
+            data_type: VARCHAR
+          - name: severity
+            description: "Issue severity"
+            data_type: VARCHAR
+          - name: status
+            description: "Issue status"
+            data_type: VARCHAR
+          - name: reported_date
+            description: "When issue was reported"
+            data_type: DATE
+          - name: resolved_date
+            description: "When issue was resolved"
+            data_type: DATE
+          - name: resolution_notes
+            description: "Resolution notes"
+            data_type: VARCHAR
+          - name: modified_time
+            description: "Last modification time"
+            data_type: TIMESTAMP_NTZ
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: counties
+        description: "California counties"
+        columns:
+          - name: county_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: county_name
+            description: "County name"
+            data_type: VARCHAR
+          - name: fips_code
+            description: "FIPS code"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: mpo_rtpa
+        description: "MPO and RTPA regions"
+        columns:
+          - name: region_id
+            description: "Airtable record ID"
+            data_type: VARCHAR
+          - name: region_name
+            description: "Region name"
+            data_type: VARCHAR
+          - name: region_type
+            description: "Type (MPO or RTPA)"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ

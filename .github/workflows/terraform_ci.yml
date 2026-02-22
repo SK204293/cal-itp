@@ -1,0 +1,234 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform_ci.yml'
+
+jobs:
+  terraform-validate:
+    name: Terraform Validation
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        working-directory: ['terraform']
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Terraform Format Check
+        working-directory: ${{ matrix.working-directory }}
+        run: |
+          echo "Checking Terraform formatting..."
+          terraform fmt -check -recursive .
+        continue-on-error: false
+
+      - name: Terraform Init
+        working-directory: ${{ matrix.working-directory }}
+        run: |
+          echo "Initializing Terraform..."
+          terraform init -backend=false
+        env:
+          TF_LOG: INFO
+
+      - name: Terraform Validate
+        working-directory: ${{ matrix.working-directory }}
+        run: |
+          echo "Validating Terraform configuration..."
+          terraform validate
+        env:
+          TF_LOG: INFO
+
+      - name: TFLint
+        uses: terraform-linters/setup-tflint@v3
+        with:
+          tflint_version: latest
+
+      - name: Run TFLint
+        working-directory: ${{ matrix.working-directory }}
+        run: |
+          echo "Running TFLint..."
+          tflint --init
+          tflint --format compact
+        continue-on-error: true
+
+      - name: Checkov Security Scan
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: ${{ matrix.working-directory }}
+          framework: terraform
+          quiet: false
+          soft_fail: false
+          skip_check: CKV_AWS_21,CKV_AWS_144
+        continue-on-error: true
+
+  terraform-plan-dev:
+    name: Terraform Plan (Dev)
+    needs: terraform-validate
+    runs-on: ubuntu-latest
+    environment: dev
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_DEV }}:role/GitHubActionsRole
+          aws-region: us-west-2
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=calitp-terraform-state-${{ secrets.AWS_ACCOUNT_ID_DEV }}-us-west-2" \
+            -backend-config="key=dev/terraform.tfstate" \
+            -backend-config="region=us-west-2" \
+            -backend-config="dynamodb_table=calitp-terraform-locks-dev" \
+            -backend-config="encrypt=true"
+
+      - name: Terraform Plan
+        working-directory: terraform
+        run: |
+          terraform plan \
+            -var-file="environments/dev.tfvars" \
+            -out=tfplan
+        env:
+          TF_LOG: INFO
+
+      - name: Comment PR with Plan
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            try {
+              const output = execSync('cd terraform && terraform show tfplan', { encoding: 'utf8' });
+              const planLines = output.split('\n').slice(0, 50);
+              const comment = '## Terraform Plan (Dev)\n\n```\n' + planLines.join('\n') + '\n...\n```';
+
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            } catch (error) {
+              console.log('Error posting plan', error);
+            }
+
+      - name: Save Plan
+        uses: actions/upload-artifact@v3
+        with:
+          name: tfplan-dev
+          path: terraform/tfplan
+          retention-days: 7
+
+  terraform-plan-staging:
+    name: Terraform Plan (Staging)
+    needs: terraform-validate
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_STAGING }}:role/GitHubActionsRole
+          aws-region: us-west-2
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=calitp-terraform-state-${{ secrets.AWS_ACCOUNT_ID_STAGING }}-us-west-2" \
+            -backend-config="key=staging/terraform.tfstate" \
+            -backend-config="region=us-west-2" \
+            -backend-config="dynamodb_table=calitp-terraform-locks-staging" \
+            -backend-config="encrypt=true"
+
+      - name: Terraform Plan
+        working-directory: terraform
+        run: |
+          terraform plan \
+            -var-file="environments/staging.tfvars" \
+            -out=tfplan
+
+      - name: Save Plan
+        uses: actions/upload-artifact@v3
+        with:
+          name: tfplan-staging
+          path: terraform/tfplan
+          retention-days: 7
+
+  terraform-plan-prod:
+    name: Terraform Plan (Prod)
+    needs: terraform-validate
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID_PROD }}:role/GitHubActionsRole
+          aws-region: us-west-2
+
+      - name: Terraform Init
+        working-directory: terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=calitp-terraform-state-${{ secrets.AWS_ACCOUNT_ID_PROD }}-us-west-2" \
+            -backend-config="key=prod/terraform.tfstate" \
+            -backend-config="region=us-west-2" \
+            -backend-config="dynamodb_table=calitp-terraform-locks-prod" \
+            -backend-config="encrypt=true"
+
+      - name: Terraform Plan
+        working-directory: terraform
+        run: |
+          terraform plan \
+            -var-file="environments/prod.tfvars" \
+            -out=tfplan
+
+      - name: Save Plan
+        uses: actions/upload-artifact@v3
+        with:
+          name: tfplan-prod
+          path: terraform/tfplan
+          retention-days: 7

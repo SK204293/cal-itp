@@ -1,0 +1,147 @@
+version: 2
+
+sources:
+  - name: gtfs_rt
+    description: "GTFS Realtime data streams"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: gtfs_realtime
+    freshness:
+      warn_after: { count: 15, period: minute }
+      error_after: { count: 60, period: minute }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: vehicle_positions
+        description: "GTFS-RT vehicle positions"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: vehicle_id
+            description: "Vehicle identifier"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Trip identifier"
+            data_type: VARCHAR
+          - name: route_id
+            description: "Route identifier"
+            data_type: VARCHAR
+          - name: latitude
+            description: "Vehicle latitude"
+            data_type: FLOAT
+          - name: longitude
+            description: "Vehicle longitude"
+            data_type: FLOAT
+          - name: bearing
+            description: "Vehicle bearing in degrees"
+            data_type: FLOAT
+          - name: odometer
+            description: "Odometer reading"
+            data_type: FLOAT
+          - name: speed
+            description: "Vehicle speed"
+            data_type: FLOAT
+          - name: timestamp
+            description: "Position timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: congestion_level
+            description: "Congestion level"
+            data_type: NUMBER
+          - name: stop_id
+            description: "Stop identifier if at stop"
+            data_type: VARCHAR
+          - name: occupancy_status
+            description: "Occupancy status code"
+            data_type: NUMBER
+          - name: occupancy_percentage
+            description: "Occupancy percentage"
+            data_type: NUMBER
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: trip_updates
+        description: "GTFS-RT trip updates"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Trip identifier"
+            data_type: VARCHAR
+          - name: route_id
+            description: "Route identifier"
+            data_type: VARCHAR
+          - name: schedule_relationship
+            description: "Schedule relationship type"
+            data_type: VARCHAR
+          - name: timestamp
+            description: "Update timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: delay
+            description: "Trip delay in seconds"
+            data_type: NUMBER
+          - name: arrival_time
+            description: "Predicted arrival time"
+            data_type: TIMESTAMP_NTZ
+          - name: departure_time
+            description: "Predicted departure time"
+            data_type: TIMESTAMP_NTZ
+          - name: stop_id
+            description: "Stop identifier"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: service_alerts
+        description: "GTFS-RT service alerts"
+        columns:
+          - name: feed_key
+            description: "Unique feed identifier"
+            data_type: VARCHAR
+          - name: alert_id
+            description: "Alert identifier"
+            data_type: VARCHAR
+          - name: alert_cause
+            description: "Alert cause"
+            data_type: VARCHAR
+          - name: alert_effect
+            description: "Alert effect"
+            data_type: VARCHAR
+          - name: alert_description
+            description: "Alert description"
+            data_type: VARCHAR
+          - name: alert_url
+            description: "Alert URL"
+            data_type: VARCHAR
+          - name: active_period_start
+            description: "Alert active start time"
+            data_type: TIMESTAMP_NTZ
+          - name: active_period_end
+            description: "Alert active end time"
+            data_type: TIMESTAMP_NTZ
+          - name: route_id
+            description: "Route affected"
+            data_type: VARCHAR
+          - name: stop_id
+            description: "Stop affected"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Trip affected"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+  - name: gtfs_rt_streams
+    description: "GTFS Realtime Snowflake Streams for incremental processing"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: gtfs_realtime
+
+    tables:
+      - name: vehicle_positions_stream
+        description: "Stream of vehicle position changes"
+
+      - name: trip_updates_stream
+        description: "Stream of trip update changes"

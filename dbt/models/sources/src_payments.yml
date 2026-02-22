@@ -1,0 +1,248 @@
+version: 2
+
+sources:
+  - name: payments
+    description: "Payment and transaction data"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: payments_raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: rides
+        description: "Transit ride records"
+        columns:
+          - name: ride_id
+            description: "Unique ride identifier"
+            data_type: VARCHAR
+          - name: feed_key
+            description: "GTFS feed key"
+            data_type: VARCHAR
+          - name: trip_id
+            description: "Trip identifier"
+            data_type: VARCHAR
+          - name: route_id
+            description: "Route identifier"
+            data_type: VARCHAR
+          - name: device_id
+            description: "Device identifier"
+            data_type: VARCHAR
+          - name: participant_id
+            description: "Participant identifier"
+            data_type: VARCHAR
+          - name: transaction_id
+            description: "Associated transaction ID"
+            data_type: VARCHAR
+          - name: service_date
+            description: "Date of service"
+            data_type: DATE
+          - name: boarding_time
+            description: "Boarding timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: alighting_time
+            description: "Alighting timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: ride_duration_minutes
+            description: "Duration in minutes"
+            data_type: NUMBER
+          - name: stop_id_boarded
+            description: "Boarding stop ID"
+            data_type: VARCHAR
+          - name: stop_id_alighted
+            description: "Alighting stop ID"
+            data_type: VARCHAR
+          - name: fare_amount
+            description: "Fare amount"
+            data_type: NUMBER(10,2)
+          - name: fare_capped
+            description: "Whether fare was capped"
+            data_type: BOOLEAN
+          - name: subsidy_amount
+            description: "Subsidy applied"
+            data_type: NUMBER(10,2)
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: authorizations
+        description: "Payment authorizations"
+        columns:
+          - name: authorization_id
+            description: "Unique authorization ID"
+            data_type: VARCHAR
+          - name: participant_id
+            description: "Participant identifier"
+            data_type: VARCHAR
+          - name: device_id
+            description: "Device identifier"
+            data_type: VARCHAR
+          - name: authorization_amount
+            description: "Authorized amount"
+            data_type: NUMBER(10,2)
+          - name: authorization_timestamp
+            description: "When authorized"
+            data_type: TIMESTAMP_NTZ
+          - name: expiration_timestamp
+            description: "When authorization expires"
+            data_type: TIMESTAMP_NTZ
+          - name: status
+            description: "Authorization status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: settlements
+        description: "Payment settlements"
+        columns:
+          - name: settlement_id
+            description: "Unique settlement ID"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Merchant identifier"
+            data_type: VARCHAR
+          - name: settlement_date
+            description: "Settlement date"
+            data_type: DATE
+          - name: settlement_period_start
+            description: "Settlement period start"
+            data_type: TIMESTAMP_NTZ
+          - name: settlement_period_end
+            description: "Settlement period end"
+            data_type: TIMESTAMP_NTZ
+          - name: gross_amount
+            description: "Gross settlement amount"
+            data_type: NUMBER(12,2)
+          - name: fees
+            description: "Processing fees"
+            data_type: NUMBER(12,2)
+          - name: net_amount
+            description: "Net settlement amount"
+            data_type: NUMBER(12,2)
+          - name: transaction_count
+            description: "Number of transactions"
+            data_type: NUMBER
+          - name: status
+            description: "Settlement status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: refunds
+        description: "Transaction refunds"
+        columns:
+          - name: refund_id
+            description: "Unique refund ID"
+            data_type: VARCHAR
+          - name: transaction_id
+            description: "Original transaction ID"
+            data_type: VARCHAR
+          - name: refund_amount
+            description: "Refund amount"
+            data_type: NUMBER(10,2)
+          - name: refund_timestamp
+            description: "When refund was processed"
+            data_type: TIMESTAMP_NTZ
+          - name: reason
+            description: "Refund reason"
+            data_type: VARCHAR
+          - name: status
+            description: "Refund status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: adjustments
+        description: "Payment adjustments"
+        columns:
+          - name: adjustment_id
+            description: "Unique adjustment ID"
+            data_type: VARCHAR
+          - name: transaction_id
+            description: "Related transaction ID"
+            data_type: VARCHAR
+          - name: adjustment_amount
+            description: "Adjustment amount"
+            data_type: NUMBER(10,2)
+          - name: adjustment_type
+            description: "Type of adjustment"
+            data_type: VARCHAR
+          - name: adjustment_timestamp
+            description: "When adjustment was made"
+            data_type: TIMESTAMP_NTZ
+          - name: reason
+            description: "Reason for adjustment"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: devices
+        description: "Payment devices"
+        columns:
+          - name: device_id
+            description: "Unique device ID"
+            data_type: VARCHAR
+          - name: device_type
+            description: "Type of device"
+            data_type: VARCHAR
+          - name: device_serial
+            description: "Device serial number"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Associated merchant"
+            data_type: VARCHAR
+          - name: status
+            description: "Device status"
+            data_type: VARCHAR
+          - name: created_date
+            description: "Device creation date"
+            data_type: DATE
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: participants
+        description: "Payment program participants"
+        columns:
+          - name: participant_id
+            description: "Unique participant ID"
+            data_type: VARCHAR
+          - name: participant_type
+            description: "Type of participant"
+            data_type: VARCHAR
+          - name: enrollment_date
+            description: "Enrollment date"
+            data_type: DATE
+          - name: status
+            description: "Participant status"
+            data_type: VARCHAR
+          - name: income_level
+            description: "Income level category"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: merchants
+        description: "Merchant information"
+        columns:
+          - name: merchant_id
+            description: "Unique merchant ID"
+            data_type: VARCHAR
+          - name: merchant_name
+            description: "Merchant name"
+            data_type: VARCHAR
+          - name: merchant_type
+            description: "Type of merchant"
+            data_type: VARCHAR
+          - name: status
+            description: "Merchant status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ

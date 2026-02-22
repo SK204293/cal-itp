@@ -1,0 +1,161 @@
+version: 2
+
+sources:
+  - name: elavon
+    description: "Elavon payment processor data"
+    database: "{{ env_var('CALITP_DATABASE', 'CALITP_PROD') }}"
+    schema: elavon_raw
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: loaded_at
+
+    tables:
+      - name: transactions
+        description: "Elavon transaction records"
+        columns:
+          - name: transaction_id
+            description: "Unique transaction ID"
+            data_type: VARCHAR
+          - name: terminal_id
+            description: "Terminal identifier"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Merchant identifier"
+            data_type: VARCHAR
+          - name: batch_id
+            description: "Batch identifier"
+            data_type: VARCHAR
+          - name: transaction_type
+            description: "Type of transaction"
+            data_type: VARCHAR
+          - name: transaction_timestamp
+            description: "When transaction occurred"
+            data_type: TIMESTAMP_NTZ
+          - name: amount
+            description: "Transaction amount"
+            data_type: NUMBER(10,2)
+          - name: currency_code
+            description: "Currency code"
+            data_type: VARCHAR
+          - name: status
+            description: "Transaction status"
+            data_type: VARCHAR
+          - name: authorization_code
+            description: "Authorization code"
+            data_type: VARCHAR
+          - name: response_code
+            description: "Response code"
+            data_type: VARCHAR
+          - name: response_text
+            description: "Response message"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: batches
+        description: "Elavon batch settlements"
+        columns:
+          - name: batch_id
+            description: "Unique batch ID"
+            data_type: VARCHAR
+          - name: terminal_id
+            description: "Terminal identifier"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Merchant identifier"
+            data_type: VARCHAR
+          - name: batch_number
+            description: "Batch number"
+            data_type: VARCHAR
+          - name: batch_timestamp
+            description: "Batch timestamp"
+            data_type: TIMESTAMP_NTZ
+          - name: transaction_count
+            description: "Number of transactions"
+            data_type: NUMBER
+          - name: batch_total
+            description: "Batch total amount"
+            data_type: NUMBER(12,2)
+          - name: status
+            description: "Batch status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: chargebacks
+        description: "Elavon chargebacks"
+        columns:
+          - name: chargeback_id
+            description: "Unique chargeback ID"
+            data_type: VARCHAR
+          - name: transaction_id
+            description: "Related transaction ID"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Merchant identifier"
+            data_type: VARCHAR
+          - name: chargeback_amount
+            description: "Chargeback amount"
+            data_type: NUMBER(10,2)
+          - name: chargeback_date
+            description: "Chargeback date"
+            data_type: DATE
+          - name: reason_code
+            description: "Chargeback reason code"
+            data_type: VARCHAR
+          - name: status
+            description: "Chargeback status"
+            data_type: VARCHAR
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: merchants
+        description: "Elavon merchant master data"
+        columns:
+          - name: merchant_id
+            description: "Unique merchant ID"
+            data_type: VARCHAR
+          - name: merchant_name
+            description: "Merchant name"
+            data_type: VARCHAR
+          - name: merchant_category_code
+            description: "MCC code"
+            data_type: VARCHAR
+          - name: status
+            description: "Merchant status"
+            data_type: VARCHAR
+          - name: onboarded_date
+            description: "When merchant was onboarded"
+            data_type: DATE
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
+
+      - name: terminals
+        description: "Elavon terminals"
+        columns:
+          - name: terminal_id
+            description: "Unique terminal ID"
+            data_type: VARCHAR
+          - name: merchant_id
+            description: "Merchant identifier"
+            data_type: VARCHAR
+          - name: terminal_serial
+            description: "Terminal serial number"
+            data_type: VARCHAR
+          - name: terminal_type
+            description: "Type of terminal"
+            data_type: VARCHAR
+          - name: status
+            description: "Terminal status"
+            data_type: VARCHAR
+          - name: deployment_date
+            description: "When terminal was deployed"
+            data_type: DATE
+          - name: loaded_at
+            description: "When row was loaded"
+            data_type: TIMESTAMP_NTZ
